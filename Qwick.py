@@ -124,7 +124,7 @@ def transcribe(buf):
         tmp.write(buf.getbuffer())
         tmp.flush()
     audio_path = os.path.abspath(tmp.name)
-    cmd = f"cd ~./whisper.cpp && ./build/bin/whisper-cli -vm ./models/ggml-silero-v5.1.2.bin --vad -t 8 -sns -nt -f \"{audio_path}\""
+    cmd = f"cd ./whisper.cpp && ./build/bin/whisper-cli -vm ./models/ggml-silero-v5.1.2.bin --vad -t 8 -sns -nt -f \"{audio_path}\""
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"whisper.cpp failed: {result.stderr}")
