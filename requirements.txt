@@ -1,0 +1,9 @@
+torch
+numpy
+sounddevice
+playsound3
+TTS
+sentence-transformers
+faiss-gpu
+requests
+whisperx

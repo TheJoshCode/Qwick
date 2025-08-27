@@ -4,8 +4,8 @@ import time
 import torch
 import numpy as np
 import sounddevice as sd
-import tempfile
-import subprocess
+import soundfile as sf
+import whisperx
 from playsound3 import playsound
 from TTS.api import TTS
 import requests
@@ -120,18 +120,15 @@ def record_audio(threshold=0.02, silence_duration=1.0, sample_rate=16000, max_du
 # --- WHISPER TRANSCRIPTION ---
 def transcribe(buf):
     buf.seek(0)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        tmp.write(buf.getbuffer())
-        tmp.flush()
-    audio_path = os.path.abspath(tmp.name)
-    cmd = f"cd ./whisper.cpp && ./build/bin/whisper-cli -vm ./models/ggml-silero-v5.1.2.bin --vad -t 8 -sns -nt -f \"{audio_path}\""
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"whisper.cpp failed: {result.stderr}")
-    else:
-        with open(TRANSCRIPTION_FILE, "w") as f:
-            f.write(result.stdout.strip())
-    return result.stdout.strip()
+    audio, sr = sf.read(buf)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = whisperx.load_model("medium", device=device)
+    result = model.transcribe(audio, batch_size=16)
+    transcription = result["text"].strip()
+    with open(TRANSCRIPTION_FILE, "w") as f:
+        f.write(transcription)
+    
+    return transcription
 
 # --- TEXT TO SPEECH ---
 def play_tts(text):
